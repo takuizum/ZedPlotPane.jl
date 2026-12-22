@@ -105,11 +105,48 @@ If you close the plot pane in Zed, you can reopen it manually without waiting fo
 
 ```julia
 using ZedPlotPane
-open_pane()
+open_pane()        # reopens the most recently displayed format (default: png)
+open_pane("svg")   # or specify a format explicitly
+```
+
+## Plot history
+
+`ZedPlotPane` keeps an in-memory history of displayed plots (default: last 50 plots) so you can step backward and forward without re-running code:
+
+![Plot history in Zed](assets/plot_history_demo.gif)
+
+```julia
+prev_plot()         # step back 1 plot (or prev_plot(n))
+next_plot()         # step forward 1 plot (or next_plot(n))
+show_plot(2)        # jump directly to entry #2
+plot_history()      # inspect recorded PlotEntry list
+history_index()     # current 1-based position
+clear_history!()    # clear history
+set_history_limit!(100) # change max entries (0 disables recording)
+```
+
+## SVG display mode & MIME priority
+
+By default, `image/svg+xml` plots are wrapped in HTML and opened in your system web browser. If you prefer Zed's native SVG preview (`svg: open preview`), switch to `:zed` mode:
+
+![SVG mode in Zed](assets/svg_zed_mode.png)
+
+```julia
+set_svg_mode!(:zed)      # open current-plot.svg in Zed
+set_svg_mode!(:browser)  # default: open via HTML wrapper in browser
+svg_mode()               # check current mode
+```
+
+You can also customize the MIME priority order (default: PNG → JPEG → GIF → HTML → SVG):
+
+```julia
+set_mime_priority!(["image/svg+xml", "image/png", "text/html"])
+mime_priority()
+reset_mime_priority!()
 ```
 
 ## Notes
 
-- If the `zed` command is not available in your `PATH`, the package automatically searches for `/Applications/Zed.app/Contents/MacOS/cli` and falls back to using the macOS `open -a Zed` command.
+- If the `zed` command is not available in your `PATH`, the package automatically searches OS-specific default installation locations on **macOS** (`/Applications/Zed.app/Contents/MacOS/cli`, `~/Applications/Zed.app/...`, fallback `open -a Zed`), **Windows** (`%LOCALAPPDATA%\Programs\Zed\bin\zed.exe` etc.), and **Linux** (`~/.local/bin/zed`, `/usr/local/bin/zed`, Flatpak exports, etc.).
 - You can override or specify a custom Zed CLI path by setting the `ZED_CLI_PATH` environment variable.
 - Zed extension-specific task/config files stay in `zed-julia`, not in this package.
